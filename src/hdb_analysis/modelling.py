@@ -98,7 +98,7 @@ def build_lgbm_pipeline() -> Pipeline:
 
 
 def build_glm_search(cv=5) -> GridSearchCV:
-    """Configure cross-validated GLM hyperparameter tuning."""
+    """Configure cross-validated GLM hyperparameter tuning. We use MSE because we will use log prices later on - same as below"""
 
     param_grid = {
         "model__alpha": [0.0001, 0.001, 0.01, 0.1],
