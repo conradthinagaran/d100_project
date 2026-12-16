@@ -3,6 +3,8 @@ import pandas as pd
 import seaborn as sns
 from matplotlib.axes import Axes
 
+"""Plot distribution of numerical var"""
+
 
 def plot_distribution(
     data: pd.DataFrame,
@@ -23,6 +25,9 @@ def plot_distribution(
     return ax
 
 
+"""Plot numerical var and show outliers"""
+
+
 def plot_boxplot(
     data: pd.DataFrame,
     column: str,
@@ -37,6 +42,9 @@ def plot_boxplot(
     ax.set_xlabel(xlabel or column)
     ax.set_title(title or f"Box plot of {column}")
     return ax
+
+
+"""Compare distributions across categories"""
 
 
 def plot_grouped_boxplot(
@@ -74,23 +82,55 @@ def plot_relationship(
     x: str,
     y: str,
     trendline: bool = False,
+    binned_median: bool = False,
+    bins: int = 20,
     xlabel: str | None = None,
     ylabel: str | None = None,
     title: str | None = None,
     ax: Axes | None = None,
 ) -> Axes:
+    """Plot the relationship between two numerical variables."""
     if ax is None:
         _, ax = plt.subplots(figsize=(8, 5))
 
     sns.scatterplot(data=data, x=x, y=y, alpha=0.15, s=12, linewidth=0, ax=ax)
 
     if trendline:
-        sns.regplot(data=data, x=x, y=y, scatter=False, ci=None, color="red", ax=ax)
+        sns.regplot(
+            data=data,
+            x=x,
+            y=y,
+            scatter=False,
+            ci=None,
+            color="red",
+            line_kws={"label": "Linear fit"},
+            ax=ax,
+        )
+
+    if binned_median:
+        binned = data[[x, y]].dropna().copy()
+        binned["bin"] = pd.qcut(binned[x], q=bins, duplicates="drop")
+        medians = binned.groupby("bin", observed=True)[[x, y]].median().sort_values(x)
+        ax.plot(
+            medians[x],
+            medians[y],
+            color="black",
+            marker="o",
+            markersize=4,
+            linewidth=2,
+            label="Binned median",
+        )
+
+    if trendline or binned_median:
+        ax.legend()
 
     ax.set_xlabel(xlabel or x)
     ax.set_ylabel(ylabel or y)
     ax.set_title(title or f"{y} against {x}")
     return ax
+
+
+"""Plot a var over time"""
 
 
 def plot_time_trend(
@@ -121,6 +161,9 @@ def plot_time_trend(
     return ax
 
 
+"""Plot frequency of each category"""
+
+
 def plot_category_counts(
     data: pd.DataFrame,
     column: str,
@@ -145,13 +188,15 @@ def plot_category_counts(
     return ax
 
 
+"""Plot correlations"""
+
+
 def plot_correlation_matrix(
     data: pd.DataFrame,
     columns: list[str] | None = None,
     method: str = "pearson",
     ax: Axes | None = None,
 ) -> Axes:
-    """Plot correlations between selected numerical variables."""
     numerical = (
         data.select_dtypes(include="number") if columns is None else data[columns]
     )
