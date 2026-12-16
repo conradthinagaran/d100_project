@@ -13,7 +13,7 @@ def convert_storey_range(storey_range: pd.Series) -> pd.Series:
 
 
 def convert_remaining_lease(remaining_lease: pd.Series) -> pd.Series:
-    """Convert remaining lease duration (currently it's XX years XX months) to total months."""
+    """Convert remaining lease duration (currently it's XX years XX months) to just a total number of months"""
     years = remaining_lease.str.extract(r"(\d+) year")[0].astype(int)
     months = remaining_lease.str.extract(r"(\d+) month")[0]
     months = months.astype("Int64").fillna(0).astype(int)
