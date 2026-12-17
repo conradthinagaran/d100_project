@@ -33,7 +33,12 @@ def build_glm_pipeline() -> Pipeline:
     time_pipeline = Pipeline(
         [
             ("month_index", MonthIndexTransformer()),
-            ("spline", SplineTransformer(n_knots=5, degree=3, include_bias=False)),
+            (
+                "spline",
+                SplineTransformer(
+                    n_knots=5, degree=3, include_bias=False, extrapolation="linear"
+                ),
+            ),
             ("scaler", StandardScaler()),
         ]
     )
@@ -98,7 +103,7 @@ def build_lgbm_pipeline() -> Pipeline:
 
 
 def build_glm_search(cv=5) -> GridSearchCV:
-    """Configure cross-validated GLM hyperparameter tuning. We use MSE because we will use log prices later on - same as below"""
+    """Configure GLM hyperparameter tuning. We use MSE because we will use log prices later on - same as below"""
 
     param_grid = {
         "model__alpha": [0.0001, 0.001, 0.01, 0.1],
@@ -115,7 +120,7 @@ def build_glm_search(cv=5) -> GridSearchCV:
 
 
 def build_lgbm_search(cv=5) -> RandomizedSearchCV:
-    """Configure cross-validated LightGBM hyperparameter tuning."""
+    """Configure LGBM hyperparameter tuning."""
 
     param_distributions = {
         "model__learning_rate": [0.01, 0.03, 0.05, 0.1],
