@@ -1,5 +1,4 @@
 [workspace]
-authors = ["Conrad <conradxheng26@gmail.com>"]
 channels = ['conda-forge']
 name = "d100_project"
 platforms = ['osx-arm64', 'osx-64', 'linux-64', 'win-64']
